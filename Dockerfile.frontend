@@ -1,0 +1,21 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+
+COPY pyproject.toml uv.lock /app/
+
+RUN uv sync --group frontend --frozen --no-dev --no-cache
+
+COPY frontend/ /app/frontend/
+
+ENV PYTHONPATH=/app
+ENV PYTHONUNBUFFERED=1
+
+EXPOSE 8501
+
+CMD ["uv", "run", "streamlit", "run", \
+     "frontend/main.py", \
+     "--server.address=0.0.0.0", \
+     "--server.port=8501"]
