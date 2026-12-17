@@ -39,6 +39,7 @@ class Objective(object):
         if clf_name == "CNN":
             epoch_n = trial.suggest_int("epoch_n", 20, 80, 5)
             dropout = trial.suggest_float("dropout", 0.2, 0.5)
+            gem_p = trial.suggest_float("dropout", 2, 5)
             batch_size = trial.suggest_int("batch_size", 32, 64)
             n_channels = trial.suggest_int("n_channels", 3, 5)
             first_channel = trial.suggest_int("first_channel", 16, 64, 16)
@@ -50,6 +51,7 @@ class Objective(object):
                 batch_size=batch_size,
                 channels=channels,
                 dropout=dropout,
+                p=gem_p,
                 epoch_n=epoch_n
             )
         else:
@@ -62,14 +64,12 @@ class Objective(object):
         clf_obj.fit(self.X, self.y)
         y_val_pred = clf_obj.predict(self.X_val)
         y_test_pred = clf_obj.predict(self.X_test)
-        print(self.y_val)
-        print(y_val_pred)
         f1_val = f1_score(self.y_val, y_val_pred, average="macro")
         f1_test = f1_score(self.y_test, y_test_pred, average="macro")
 
-        if f1_test > self.best_test_score:
+        if f1_val > self.best_test_score:
             self.best_model = deepcopy(clf_obj)
-            self.best_test_score = f1_test
+            self.best_test_score = f1_val
 
         # Logging the DF
         self.model_results_df = pd.concat(

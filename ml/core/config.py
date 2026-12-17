@@ -6,7 +6,7 @@ class MLSettings(BaseSettings):
     # MODEL_NAME: str = "dima806/music_genres_classification"
     MODEL_NAME: str = "CNN"
     DEVICE: str = "cuda" if is_available() else "cpu"
-    SAMPLE_RATE: int = 16000
+    SAMPLE_RATE: int = 22500
     TOP_K: int = 4
     MAX_AUDIO_LENGTH_SEC: float = 300.0
     SUPPORTED_EXTENSIONS: tuple[str, ...] = (
