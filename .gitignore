@@ -203,3 +203,17 @@ datasets/
 # *.onnx
 # *.pkl
 # *.joblib
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform-debug.log
+crash.log
+
+# Local credentials and variables
+terraform.tfvars
+*.auto.tfvars
+clouds.yaml
+.env
