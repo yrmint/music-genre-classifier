@@ -1,0 +1,79 @@
+---
+- name: Prepare Music Genre Classifier server
+  hosts: app
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Verify Ubuntu operating system
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == "Ubuntu"
+        fail_msg: "This playbook is intended for Ubuntu."
+
+    - name: Update apt package cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install required packages
+      ansible.builtin.apt:
+        name:
+          - git
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-buildx-plugin
+          - docker-compose-plugin
+        state: present
+        update_cache: true
+
+    - name: Enable and start Docker service
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Verify Docker installation
+      ansible.builtin.command:
+        cmd: docker --version
+      changed_when: false
+
+    - name: Verify Docker Compose installation
+      ansible.builtin.command:
+        cmd: docker compose version
+      changed_when: false
+
+    - name: Create application directory
+      ansible.builtin.file:
+        path: /opt/music-genre-classifier
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0755"
+
+    - name: Clone application repository
+      ansible.builtin.git:
+        repo: https://github.com/yrmint/music-genre-classifier.git
+        dest: /opt/music-genre-classifier
+        version: main
+        update: true
+      become_user: "{{ ansible_user }}"
+    - name: Create application environment file
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../ansible/templates/app.env.j2"
+        dest: /opt/music-genre-classifier/.env
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0600"
+      no_log: true
+
+    - name: Build and start application containers
+      ansible.builtin.command:
+        cmd: docker compose up -d --build
+        chdir: /opt/music-genre-classifier
+      register: compose_result
+      changed_when: >
+        'Started' in compose_result.stdout or
+        'Created' in compose_result.stdout or
+        'Built' in compose_result.stdout
