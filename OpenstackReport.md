@@ -31,20 +31,33 @@ Music Genre Classifier - это веб-сервис для автоматиче�
 Структура проекта включает следующие основные элементы:
 
 ```text
-music-genre-classifier/
-├── backend/
-│   └── app/
-├── frontend/
-│   ├── main.py
-│   ├── components/
-│   ├── core/
-│   └── services/
-├── ml/
-├── Dockerfile.backend
-├── Dockerfile.frontend
-├── docker-compose.yml
-├── pyproject.toml
-└── uv.lock
+ml-app-arch/
+│
+├── terraform/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── terraform.tfvars
+│   ├── terraform.tfstate
+│   └── .terraform.lock.hcl
+│
+├── ansible/
+│   ├── ansible.cfg
+│   ├── inventory.ini
+│   ├── playbook.yml
+│   ├── templates/
+│   │   └── app.env.j2
+│   └── group_vars/
+│       └── app.yml
+│
+├── music-genre-classifier/
+│   ├── backend/
+│   ├── frontend/
+│   ├── ml/
+│   ├── docker-compose.yml
+│   ├── Dockerfile.backend
+│   └── Dockerfile.frontend
+│
+└── .venv/
 ```
 
 Архитектура приложения состоит из нескольких взаимодействующих контейнеров:
