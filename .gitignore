@@ -217,3 +217,7 @@ terraform.tfvars
 *.auto.tfvars
 clouds.yaml
 .env
+
+ansible/inventory.ini
+ansible/group_vars/app.yml
+ansible/*.retry
